@@ -2,8 +2,10 @@ import { connectElectrum } from "./electrum.js";
 
 export const API = "https://mempool.shrincsnet.com/api";
 export const GENESIS = "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6";
-export const HASHCOVER_HEIGHT = 1850;
-export const HASHCOVER_BLOCK = "0000017290092a4e4828d1831cbe749c56fb938e8c1fb87e784825f31a91bf3f";
+// Chain restarted 2026-12-23 ("Hashstone"). Every signet shares the genesis block, so the pin that tells this
+// chain from the retired one is block 1, where the hashstone rules are active (testactivationheight=hashstone@1).
+export const HASHCOVER_HEIGHT = 1;
+export const HASHCOVER_BLOCK = "000001b79fd622b52cdda534e19b38d95414b0aa1ed7fa408e02c6ea7606c6bb";
 
 const COIN_LIMIT = 2_100_000_000_000_000;
 const HEX64 = /^[a-f0-9]{64}$/;

@@ -193,6 +193,10 @@ internal static class WalletPolicies
         _ => throw new ArgumentOutOfRangeException(nameof(signer))
     };
 
+    // Chain of 2026-12-23 ("Hashstone", bip-tapscript-c2): every leaf is version 0xc2, where OP_CHECKSIG and
+    // OP_CHECKSIGVERIFY take a 32-byte secp256k1, 48-byte SHRINCS or 66-byte P-521 key. OP_CHECKSHRINCS no longer exists.
+    internal const TapLeafVersion LeafVersion = TapLeafVersion.C2;
+
     internal static Script LeafScript(WalletLeafPolicy leaf, TaprootInternalPubKey? schnorr,
         TaprootInternalPubKey? hybridSchnorr, P521PublicKey? p521, ShrincsPublicKey shrincs, byte[]? derivationTag)
     {
@@ -204,21 +208,21 @@ internal static class WalletPolicies
             WalletLeafKind.Shrincs when leaf.Tagged =>
                 new Script([32, .. (derivationTag ?? throw new InvalidOperationException("The tagged leaf is missing its derivation tag.")),
                     (byte)OpcodeType.OP_DROP, ShrincsPublicKey.Size, .. shrincs.ToBytes(),
-                    (byte)OpcodeType.OP_CHECKSHRINCS]),
+                    (byte)OpcodeType.OP_CHECKSIG]),
             WalletLeafKind.Shrincs =>
-                new Script([ShrincsPublicKey.Size, .. shrincs.ToBytes(), (byte)OpcodeType.OP_CHECKSHRINCS]),
+                new Script([ShrincsPublicKey.Size, .. shrincs.ToBytes(), (byte)OpcodeType.OP_CHECKSIG]),
             WalletLeafKind.SchnorrShrincs when leaf.HybridSchnorr =>
                 new Script([32, .. (hybridSchnorr ?? throw new InvalidOperationException("The wallet has no hybrid Schnorr key.")).ToBytes(),
                     (byte)OpcodeType.OP_CHECKSIGVERIFY, ShrincsPublicKey.Size, .. shrincs.ToBytes(),
-                    (byte)OpcodeType.OP_CHECKSHRINCS]),
+                    (byte)OpcodeType.OP_CHECKSIG]),
             WalletLeafKind.SchnorrShrincs =>
                 new Script([32, .. (schnorr ?? throw new InvalidOperationException("The wallet has no Schnorr key.")).ToBytes(),
                     (byte)OpcodeType.OP_CHECKSIGVERIFY, ShrincsPublicKey.Size, .. shrincs.ToBytes(),
-                    (byte)OpcodeType.OP_CHECKSHRINCS]),
+                    (byte)OpcodeType.OP_CHECKSIG]),
             WalletLeafKind.P521Shrincs =>
                 new Script([P521PublicKey.Size, .. (p521 ?? throw new InvalidOperationException("The wallet has no P-521 key.")).ToBytes(),
                     (byte)OpcodeType.OP_CHECKSIGVERIFY, ShrincsPublicKey.Size, .. shrincs.ToBytes(),
-                    (byte)OpcodeType.OP_CHECKSHRINCS]),
+                    (byte)OpcodeType.OP_CHECKSIG]),
             _ => throw new ArgumentOutOfRangeException(nameof(leaf))
         };
     }

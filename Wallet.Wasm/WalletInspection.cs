@@ -118,19 +118,19 @@ internal static class WalletInspection
     internal static WalletLeafView DescribeLeaf(TapScript leaf, byte[] control)
     {
         var ops = leaf.Script.ToOps().ToArray();
-        (string? Name, string?[] Roles) description = leaf.Version == TapLeafVersion.C0 ? leaf.Script.ToBytes() switch
+        (string? Name, string?[] Roles) description = leaf.Version == WalletPolicies.LeafVersion ? leaf.Script.ToBytes() switch
         {
             [32, .., (byte)OpcodeType.OP_CHECKSIG] when leaf.Script.Length == 34 =>
                 (Schnorr, ["Schnorr public key", null]),
-            [ShrincsPublicKey.Size, .., (byte)OpcodeType.OP_CHECKSHRINCS] when leaf.Script.Length == 50 =>
+            [ShrincsPublicKey.Size, .., (byte)OpcodeType.OP_CHECKSIG] when leaf.Script.Length == 50 =>
                 (Shrincs, ["SHRINCS public key", null]),
-            [32, .., (byte)OpcodeType.OP_CHECKSHRINCS] when leaf.Script.Length == 84 &&
+            [32, .., (byte)OpcodeType.OP_CHECKSIG] when leaf.Script.Length == 84 &&
                 ops is [_, { Code: OpcodeType.OP_DROP }, { Code: (OpcodeType)ShrincsPublicKey.Size }, _] =>
                 (Shrincs, ["Derivation tag", null, "SHRINCS public key", null]),
-            [32, .., (byte)OpcodeType.OP_CHECKSHRINCS] when leaf.Script.Length == 84 &&
+            [32, .., (byte)OpcodeType.OP_CHECKSIG] when leaf.Script.Length == 84 &&
                 ops is [_, { Code: OpcodeType.OP_CHECKSIGVERIFY }, { Code: (OpcodeType)ShrincsPublicKey.Size }, _] =>
                 (Hybrid, ["Schnorr public key", null, "SHRINCS public key", null]),
-            [P521PublicKey.Size, .., (byte)OpcodeType.OP_CHECKSHRINCS] when leaf.Script.Length == 118 &&
+            [P521PublicKey.Size, .., (byte)OpcodeType.OP_CHECKSIG] when leaf.Script.Length == 118 &&
                 ops is [_, { Code: OpcodeType.OP_CHECKSIGVERIFY }, { Code: (OpcodeType)ShrincsPublicKey.Size }, _] =>
                 (HashstoneHybrid, ["P-521 public key", null, "SHRINCS public key", null]),
             _ => (null, [])

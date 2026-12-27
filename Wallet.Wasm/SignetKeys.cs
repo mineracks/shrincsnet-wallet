@@ -464,7 +464,7 @@ internal sealed class WalletOutput
         foreach (var leaf in policy.Leaves)
         {
             var script = WalletPolicies.LeafScript(leaf, schnorrKey, hybridSchnorrKey, p521Key, shrincsKey, derivationTag);
-            var tap = new TapScript(script, TapLeafVersion.C0);
+            var tap = new TapScript(script, WalletPolicies.LeafVersion);
             leafScripts.Add(leaf.Id, tap);
             trees.Add(P2MRSpendInfo.FromLeaf(tap));
             descriptorLeaves.Add(leaf.Kind switch
